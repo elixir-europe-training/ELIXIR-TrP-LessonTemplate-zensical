@@ -6,6 +6,8 @@ site/
 .github/
 *.md 
 mkdocs.yml
+requirements.txt
+scripts/
 references.bib
 overrides/*.html
 ./README.md

@@ -4,9 +4,6 @@
 
 [add-bioschemas file='_data/metadata.yaml']
 
-!!! warning
-    MkDocs 2.0, the underlying framework of Material for MkDocs, will introduce backward-incompatible changes. Therefore, this template will stop working sooner or later. We are currently working on a solution.  
-
 ## Authors
 
 [cards class_name="authors" cols="3"(./docs/assets/cards/author_cards.yaml)]

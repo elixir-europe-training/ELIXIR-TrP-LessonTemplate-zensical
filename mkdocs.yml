@@ -1,3 +1,12 @@
+# Built with zensical (https://zensical.org), not plain MkDocs.
+#
+# docs_dir points at a generated copy of docs/ because citations
+# ([@key] / \full_bibliography) are pre-rendered by
+# scripts/render_citations.py before zensical reads this tree - see
+# README.md for the build/serve workflow. Always edit sources under
+# docs/, never under docs_build/.
+docs_dir: docs_build
+
 site_name: ELIXIR Training Lesson
 nav:
     - About: index.md
@@ -25,14 +34,12 @@ repo_url: https://github.com/elixir-europe-training/ELIXIR-TrP-LessonTemplate-Mk
 edit_uri: edit/main/docs/
 
 plugins:
-  - tags:
-      tags_file: keywords.md
   - search
-  - bibtex:
-      bib_file: "references.bib"
-  - mkdocs-video # embed videos to the docs
+  # tags, mkdocs-bibtex and mkdocs-video are not supported by zensical.
+  # Tags weren't in use and were dropped. Citations are now handled by
+  # scripts/render_citations.py. Video embeds now use raw HTML <iframe>
+  # tags directly in markdown - see docs/chapters/chapter_01.md.
 
-  
 # Footer
 copyright: By the ELIXIR Training Platform
 

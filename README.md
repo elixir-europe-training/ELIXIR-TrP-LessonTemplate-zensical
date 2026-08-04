@@ -13,30 +13,24 @@ https://elixir-europe-training.github.io/ELIXIR-TrP-LessonTemplateInstructions-M
 
 ## If working locally
 
-This website is generated with [MkDocs](https://www.mkdocs.org/), with the theme [Material](https://squidfunk.github.io/mkdocs-material/).
+This website is generated with [Zensical](https://zensical.org), the successor to MkDocs and Material for MkDocs.
 
-To host it locally, install MkDocs:
+Clone this repository, then install the dependencies (a virtual environment is recommended):
 ```bash
-pip install mkdocs
+pip install -r requirements.txt
 ```
 
-and Material with some plugins:
+Citations (`[@citekey]` and `\full_bibliography`) are pre-rendered into `docs_build/` before Zensical builds, since Zensical has no plugin API yet to do this itself. Always edit source files under `docs/`, never under `docs_build/` (it is regenerated every run and is not committed to git).
+
+To build or preview the site, run the citation renderer first, then Zensical:
 ```bash
-pip install mkdocs-material
-pip install mkdocs-video
-pip install mkdocs-bibtex 
-pip install neoteroi-mkdocs
+python scripts/render_citations.py
+zensical build     # writes the static site to site/
+# or
+zensical serve     # preview at http://localhost:8000/
 ```
 
-Clone this repository to your local computer. Then, make the repository your current directory and type:
-
-```bash
-mkdocs serve
-```
-
-To host it locally.
-
-Check it out with your browser at [http://localhost:8000/](http://localhost:8000/).
+If you edit a citation or `references.bib` while `zensical serve` is running, stop it (Ctrl+C) and re-run both commands to pick up the change.
 
 
 ## Citation
