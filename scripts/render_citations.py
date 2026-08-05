@@ -5,13 +5,24 @@ Replaces the mkdocs-bibtex plugin, which zensical does not support (it has
 no plugin API yet). Copies docs/ to docs_build/ and, in that copy only:
 
   - replaces [@key] (and [@key1, key2, ...]) with an "(Author, Year)" link
-    pointing at the matching entry in docs/chapters/references.md
+    pointing at the matching entry in the references page
   - replaces the literal line \\full_bibliography with the full, formatted
     reference list (pybtex "plain" style), each entry anchored by its key
+  - replaces the literal line \\bibliography with the formatted reference
+    list for just the citations used earlier on that same page
+
+Usage:
+    render_citations.py [--references-page PATH]
+
+--references-page is the path (relative to docs/) of the page inline
+citations link to and where \\full_bibliography renders the complete
+list. Defaults to "chapters/references.md" - pass a project-specific
+path if the reference/literature page lives somewhere else.
 
 Run this before `zensical build` / `zensical serve`. Never edit files
 under docs_build/ directly - it is regenerated on every run.
 """
+import argparse
 import os
 import re
 import shutil
@@ -24,10 +35,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "docs"
 BUILD_DIR = ROOT / "docs_build"
 BIB_FILE = ROOT / "references.bib"
-REFERENCES_PAGE = BUILD_DIR / "chapters" / "references.md"
+DEFAULT_REFERENCES_PAGE = "chapters/references.md"
 
 CITE_RE = re.compile(r"\[@([\w:./-]+(?:\s*,\s*@?[\w:./-]+)*)\]")
 FULL_BIBLIOGRAPHY_MARKER = "\\full_bibliography"
+PAGE_BIBLIOGRAPHY_MARKER = "\\bibliography"
 
 
 def strip_braces(name):
@@ -72,20 +84,23 @@ def relative_link(src_md_path, target_md_path):
     return rel_path.replace(os.sep, "/")
 
 
-def process_file(md_path, bib_data, entries_html):
+def process_file(md_path, bib_data, entries_html, references_page):
     text = md_path.read_text(encoding="utf-8")
     changed = False
+    cited_keys = []
 
     def cite_repl(match):
         nonlocal changed
         changed = True
-        rel = relative_link(md_path, REFERENCES_PAGE)
+        rel = relative_link(md_path, references_page)
         keys = [k.strip().lstrip("@") for k in match.group(1).split(",")]
         links = []
         for key in keys:
             if key not in bib_data.entries:
                 links.append(f"**[unknown citation: {key}]**")
                 continue
+            if key not in cited_keys:
+                cited_keys.append(key)
             label = author_year_label(bib_data.entries[key])
             links.append(f"[{label}]({rel}#{key})")
         return " ".join(links)
@@ -97,11 +112,30 @@ def process_file(md_path, bib_data, entries_html):
         items = [f'<p id="{key}">{html}</p>' for key, html in entries_html.items()]
         text = text.replace(FULL_BIBLIOGRAPHY_MARKER, "\n".join(items))
 
+    if PAGE_BIBLIOGRAPHY_MARKER in text:
+        changed = True
+        items = [
+            f'<p id="{key}">{entries_html[key]}</p>'
+            for key in cited_keys
+            if key in entries_html
+        ]
+        text = text.replace(PAGE_BIBLIOGRAPHY_MARKER, "\n".join(items))
+
     if changed:
         md_path.write_text(text, encoding="utf-8")
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--references-page",
+        default=DEFAULT_REFERENCES_PAGE,
+        help="Path (relative to docs/) of the references/literature page. "
+        "Default: %(default)s",
+    )
+    args = parser.parse_args()
+    references_page = BUILD_DIR / args.references_page
+
     if BUILD_DIR.exists():
         shutil.rmtree(BUILD_DIR)
     shutil.copytree(SRC_DIR, BUILD_DIR)
@@ -109,7 +143,7 @@ def main():
     bib_data, entries_html = load_bibliography()
     md_files = list(BUILD_DIR.rglob("*.md"))
     for md_path in md_files:
-        process_file(md_path, bib_data, entries_html)
+        process_file(md_path, bib_data, entries_html, references_page)
 
     print(f"render_citations: rendered {len(md_files)} pages into {BUILD_DIR}")
 
