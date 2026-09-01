@@ -1,5 +1,2 @@
 .DS_Store*
 site/
-docs_build/
-.venv/
-.cache/
