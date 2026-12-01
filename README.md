@@ -4,7 +4,7 @@
 
 
 For instruction on how to use the template, please follow this documentation: 
-https://elixir-europe-training.github.io/ELIXIR-TrP-LessonTemplateInstructions-MkDocs/
+[https://elixir-europe-training.github.io/ELIXIR-TrP-LessonTemplateInstructions-MkDocs/](https://elixir-europe-training.github.io/ELIXIR-TrP-LessonTemplateInstructions-Zensical/)
 
 
 **Any issues?** Contact Geert van Geest (@GeertvanGeest) 
